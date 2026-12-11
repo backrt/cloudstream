@@ -6,7 +6,7 @@ KEYSTORE="$ROOT/.signing/cloudstream-gentv-release.jks"
 PASSWORD_FILE="$ROOT/.signing/password"
 UNSIGNED_APK="$ROOT/app/build/outputs/apk/stable/release/app-stable-release-unsigned.apk"
 OUTPUT_DIR="$ROOT/release"
-OUTPUT_APK="$OUTPUT_DIR/CloudStream-4.9.1-GenTV.1-universal.apk"
+OUTPUT_APK="$OUTPUT_DIR/CloudStream-4.9.1-GenTV.2-universal.apk"
 
 if [[ ! -f "$KEYSTORE" || ! -f "$PASSWORD_FILE" ]]; then
     printf 'Missing the fixed release key or password in %s/.signing\n' "$ROOT" >&2
