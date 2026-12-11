@@ -153,6 +153,7 @@ import com.lagradost.cloudstream3.utils.Coroutines.main
 import com.lagradost.cloudstream3.utils.DataStore.getKey
 import com.lagradost.cloudstream3.utils.DataStore.setKey
 import com.lagradost.cloudstream3.utils.DataStoreHelper
+import com.lagradost.cloudstream3.gentv.GentvHomeContentSecurity
 import com.lagradost.cloudstream3.utils.DataStoreHelper.accounts
 import com.lagradost.cloudstream3.utils.DataStoreHelper.migrateResumeWatching
 import com.lagradost.cloudstream3.utils.Event
@@ -743,7 +744,14 @@ class MainActivity : AppCompatActivity(), ColorPickerDialogListener, BiometricCa
 
     private fun handleAppIntent(intent: Intent?) {
         if (intent == null) return
-        val str = intent.dataString
+        val gentvEpisodeId = GentvHomeContentSecurity.episodeIdFromAction(
+            this,
+            DataStoreHelper.currentAccount,
+            intent.getStringExtra(GentvHomeContentSecurity.ACTION_ID_EXTRA),
+        )
+        val str = gentvEpisodeId?.let {
+            "${AccountManager.APP_STRING_RESUME_WATCHING}://$it"
+        } ?: intent.dataString
         loadCache()
 
         handleAppIntentUrl(this, str, false, intent.extras)

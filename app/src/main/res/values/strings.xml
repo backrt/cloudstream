@@ -134,6 +134,10 @@
     <string name="subs_hold_to_reset_to_default">Hold to reset to default</string>
     <string name="subs_import_text" formatted="true">Import fonts by placing them in %s</string>
     <string name="continue_watching">Continue Watching</string>
+    <string name="gentv_nothing_to_continue">Nothing to continue yet</string>
+    <string name="gentv_watch_something_first">Watch something in CloudStream and it will appear here.</string>
+    <string name="gentv_more_titles">More titles</string>
+    <string name="gentv_earlier_titles">Earlier watched</string>
     <string name="action_remove_watching">Remove</string>
     <string name="action_open_watching">More Info</string>
     <string name="action_open_play">@string/home_play </string>
