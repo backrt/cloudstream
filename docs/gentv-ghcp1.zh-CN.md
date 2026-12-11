@@ -7,6 +7,7 @@
 - 点击条目后，GenTV 只传递带 HMAC 的继续观看 ID。CloudStream 验证当前资料与签名后，复用现有的 `cloudstreamcontinuewatching://` 恢复播放流程。
 - 图片由 `content://<包名>.gentv.images/cover/...` 提供。主页请求不联网；海报在后台缩放为最多 600 px、2 MiB 以下的 JPEG，准备完成后通知 GenTV 刷新。
 - 快照标记为 `personal`。用户在 GenTV 的“桌面内容 / Gen扩展”页面授权，CloudStream 不增加第二个开关。
+- 应用 APK 的自更新入口、后台检查和安装权限已移除；应用版本由 GenTV 插件目录或 GitHub Release 提供。内容源插件仍可在 CloudStream 内更新。
 
 ## 启用与验收
 
