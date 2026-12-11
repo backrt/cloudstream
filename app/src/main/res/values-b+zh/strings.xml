@@ -103,6 +103,10 @@
     <string name="subs_hold_to_reset_to_default">按住重置为默认值</string>
     <string name="subs_import_text" formatted="true">将字体导入到 %s</string>
     <string name="continue_watching">继续观看</string>
+    <string name="gentv_nothing_to_continue">暂无最近观看</string>
+    <string name="gentv_watch_something_first">在 CloudStream 中观看影片后，内容会显示在这里。</string>
+    <string name="gentv_more_titles">更多影片</string>
+    <string name="gentv_earlier_titles">更早观看</string>
     <string name="action_remove_watching">移除</string>
     <string name="action_open_watching">更多信息</string>
     <string name="action_open_play">@string/home_play</string>
