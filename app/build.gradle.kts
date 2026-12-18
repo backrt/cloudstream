@@ -182,8 +182,8 @@ android {
     productFlavors {
         create("stable") {
             dimension = "state"
-            versionNameSuffix = "-GenTV.3"
-            versionCode = 6803
+            versionNameSuffix = "-GenTV.4"
+            versionCode = 6804
         }
         create("prerelease") {
             dimension = "state"

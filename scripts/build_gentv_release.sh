@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SIGNED_APK="$ROOT/app/build/outputs/apk/stable/release/app-stable-release.apk"
 OUTPUT_DIR="$ROOT/release"
-OUTPUT_APK="$OUTPUT_DIR/CloudStream-4.9.1-GenTV.3-universal.apk"
+OUTPUT_APK="$OUTPUT_DIR/CloudStream-4.9.1-GenTV.4-universal.apk"
 
 : "${BACKRT_STORE_PASSWORD:?Set BACKRT_STORE_PASSWORD to the Backrt keystore password}"
 

@@ -1,5 +1,6 @@
 package com.lagradost.cloudstream3.gentv
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -14,6 +15,13 @@ import javax.crypto.spec.SecretKeySpec
 object GentvHomeContentSecurity {
     const val ACTION_ID_EXTRA = "com.gentv.tv.home.ACTION_ID"
 
+    private const val ORIGINAL_HOST_PACKAGE = "com.gentv.tv"
+    private val homeCategories = listOf(
+        Intent.CATEGORY_HOME,
+        "android.intent.category.COMMON_HOME",
+        "android.intent.category.HOME.CC",
+    )
+
     private const val PREFERENCES = "gentv_home_content"
     private const val ACTION_SECRET = "action_secret"
     private const val ACTION_PREFIX = "resume:"
@@ -25,11 +33,14 @@ object GentvHomeContentSecurity {
             sendingUid,
             packagesForUid = packageManager::getPackagesForUid,
             packageInfo = { packageManager.getPackageInfo(it, 0) },
-            homeActivities = {
+            homeActivities = { category ->
                 packageManager.queryIntentActivities(
-                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                    Intent(Intent.ACTION_MAIN).addCategory(category),
                     0,
                 )
+            },
+            componentEnabledSetting = { packageName, activityName ->
+                packageManager.getComponentEnabledSetting(ComponentName(packageName, activityName))
             },
         )
     }
@@ -39,22 +50,39 @@ object GentvHomeContentSecurity {
         sendingUid: Int,
         packagesForUid: (Int) -> Array<String>?,
         packageInfo: (String) -> PackageInfo,
-        homeActivities: () -> List<ResolveInfo>,
+        homeActivities: (String) -> List<ResolveInfo>,
+        componentEnabledSetting: (String, String) -> Int,
     ): String? {
         if (sendingUid <= 0) return null
         return try {
-            val callerPackage = packagesForUid(sendingUid)?.singleOrNull() ?: return null
+            val callerPackage = packagesForUid(sendingUid)?.singleOrNull()
+            if (callerPackage.isNullOrEmpty()) return null
             val info = packageInfo(callerPackage)
             if (info.sharedUserId != null || info.applicationInfo?.enabled != true) return null
 
-            callerPackage.takeIf { packageName ->
-                homeActivities().any { result ->
-                    val activity = result.activityInfo
-                    activity != null && activity.packageName == packageName &&
-                        activity.enabled && activity.exported
+            // Some TV ROMs hide HOME handlers even when the original GenTV host is running.
+            if (callerPackage == ORIGINAL_HOST_PACKAGE) return callerPackage
+
+            for (category in homeCategories) {
+                for (result in homeActivities(category)) {
+                    val activity = result.activityInfo ?: continue
+                    val activityName = activity.name
+                    if (activity.packageName != callerPackage || !activity.exported || activityName.isNullOrEmpty()) {
+                        continue
+                    }
+
+                    val enabled = when (componentEnabledSetting(callerPackage, activityName)) {
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                        PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> activity.enabled
+                        else -> false
+                    }
+                    if (enabled) return callerPackage
                 }
             }
+            null
         } catch (_: PackageManager.NameNotFoundException) {
+            null
+        } catch (_: IllegalArgumentException) {
             null
         } catch (_: SecurityException) {
             null
