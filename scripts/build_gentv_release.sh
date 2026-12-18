@@ -2,16 +2,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-KEYSTORE="$ROOT/.signing/cloudstream-gentv-release.jks"
-PASSWORD_FILE="$ROOT/.signing/password"
-UNSIGNED_APK="$ROOT/app/build/outputs/apk/stable/release/app-stable-release-unsigned.apk"
+SIGNED_APK="$ROOT/app/build/outputs/apk/stable/release/app-stable-release.apk"
 OUTPUT_DIR="$ROOT/release"
-OUTPUT_APK="$OUTPUT_DIR/CloudStream-4.9.1-GenTV.2-universal.apk"
+OUTPUT_APK="$OUTPUT_DIR/CloudStream-4.9.1-GenTV.3-universal.apk"
 
-if [[ ! -f "$KEYSTORE" || ! -f "$PASSWORD_FILE" ]]; then
-    printf 'Missing the fixed release key or password in %s/.signing\n' "$ROOT" >&2
-    exit 1
-fi
+: "${BACKRT_STORE_PASSWORD:?Set BACKRT_STORE_PASSWORD to the Backrt keystore password}"
 
 SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 if [[ -z "$SDK_ROOT" && -f "$ROOT/local.properties" ]]; then
@@ -29,20 +24,8 @@ if [[ -z "$APKSIGNER" ]]; then
 fi
 
 cd "$ROOT"
-./gradlew :app:assembleStableRelease --no-daemon
+./gradlew :app:assembleStableRelease --no-daemon --no-configuration-cache
+"$APKSIGNER" verify --verbose --print-certs "$SIGNED_APK"
 mkdir -p "$OUTPUT_DIR"
-
-CLOUDSTREAM_SIGNING_PASS="$(<"$PASSWORD_FILE")"
-export CLOUDSTREAM_SIGNING_PASS
-"$APKSIGNER" sign \
-    --v4-signing-enabled false \
-    --ks "$KEYSTORE" \
-    --ks-key-alias cloudstream-gentv \
-    --ks-pass env:CLOUDSTREAM_SIGNING_PASS \
-    --key-pass env:CLOUDSTREAM_SIGNING_PASS \
-    --out "$OUTPUT_APK" \
-    "$UNSIGNED_APK"
-unset CLOUDSTREAM_SIGNING_PASS
-
-"$APKSIGNER" verify --verbose --print-certs "$OUTPUT_APK"
+cp "$SIGNED_APK" "$OUTPUT_APK"
 shasum -a 256 "$OUTPUT_APK"

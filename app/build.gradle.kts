@@ -85,6 +85,21 @@ android {
     }
 
     signingConfigs {
+        val backrtStorePassword = providers.environmentVariable("BACKRT_STORE_PASSWORD").orNull
+        if (!backrtStorePassword.isNullOrBlank()) {
+            create("backrtRelease") {
+                storeFile = file(
+                    providers.environmentVariable("BACKRT_KEYSTORE_PATH").getOrElse(
+                        "/Users/mac/.gemini/antigravity/scratch/backrt-gentv-release.jks"
+                    )
+                )
+                storePassword = backrtStorePassword
+                keyAlias = providers.environmentVariable("BACKRT_KEY_ALIAS").getOrElse("backrt")
+                keyPassword = providers.environmentVariable("BACKRT_KEY_PASSWORD")
+                    .getOrElse(backrtStorePassword)
+            }
+        }
+
         // We just use SIGNING_KEY_ALIAS here since it won't change
         // so won't kill the configuration cache.
         if (System.getenv("SIGNING_KEY_ALIAS") != null) {
@@ -103,7 +118,7 @@ android {
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.lagradost.cloudstream3"
+        applicationId = "com.lagradost.cloudstream3.backrt"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = libs.versions.versionCode.get().toInt()
@@ -144,6 +159,7 @@ android {
 
     buildTypes {
         release {
+            signingConfigs.findByName("backrtRelease")?.let { signingConfig = it }
             isDebuggable = false
             isMinifyEnabled = false
             isShrinkResources = false
@@ -166,8 +182,8 @@ android {
     productFlavors {
         create("stable") {
             dimension = "state"
-            versionNameSuffix = "-GenTV.2"
-            versionCode = 6802
+            versionNameSuffix = "-GenTV.3"
+            versionCode = 6803
         }
         create("prerelease") {
             dimension = "state"

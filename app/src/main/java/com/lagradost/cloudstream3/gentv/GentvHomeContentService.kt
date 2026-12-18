@@ -50,7 +50,8 @@ class GentvHomeContentService : Service() {
 
     private fun handleMessage(request: Message): Boolean {
         if (request.what != MESSAGE_REQUEST || request.replyTo == null) return true
-        if (!GentvHomeContentSecurity.isAuthorizedHost(this, request.sendingUid)) return true
+        val callerPackage = GentvHomeContentSecurity.resolveTrustedHostPackage(this, request.sendingUid)
+            ?: return true
         val requestData = request.data
         if (requestData.getInt("protocolMajor", -1) != PROTOCOL_MAJOR) return true
 
@@ -104,7 +105,7 @@ class GentvHomeContentService : Service() {
                 mediaGrid = mediaGrid,
             )
 
-            if (!GentvHomeContentSecurity.isAuthorizedHost(this, request.sendingUid) ||
+            if (GentvHomeContentSecurity.resolveTrustedHostPackage(this, request.sendingUid) != callerPackage ||
                 account != DataStoreHelper.currentAccount
             ) {
                 invalidate()

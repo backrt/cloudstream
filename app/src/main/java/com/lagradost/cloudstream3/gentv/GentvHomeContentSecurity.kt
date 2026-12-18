@@ -1,7 +1,10 @@
 package com.lagradost.cloudstream3.gentv
 
 import android.content.Context
-import android.os.Build
+import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.Mac
@@ -9,20 +12,52 @@ import javax.crypto.spec.SecretKeySpec
 
 /** Caller validation and tamper-resistant actions for GenTV GHCP 1. */
 object GentvHomeContentSecurity {
-    const val HOST_PACKAGE = "com.gentv.tv"
     const val ACTION_ID_EXTRA = "com.gentv.tv.home.ACTION_ID"
 
     private const val PREFERENCES = "gentv_home_content"
     private const val ACTION_SECRET = "action_secret"
     private const val ACTION_PREFIX = "resume:"
 
-    fun isAuthorizedHost(context: Context, sendingUid: Int): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return false
+    @Suppress("DEPRECATION")
+    fun resolveTrustedHostPackage(context: Context, sendingUid: Int): String? {
+        val packageManager = context.packageManager
+        return resolveTrustedHostPackage(
+            sendingUid,
+            packagesForUid = packageManager::getPackagesForUid,
+            packageInfo = { packageManager.getPackageInfo(it, 0) },
+            homeActivities = {
+                packageManager.queryIntentActivities(
+                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+                    0,
+                )
+            },
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    internal fun resolveTrustedHostPackage(
+        sendingUid: Int,
+        packagesForUid: (Int) -> Array<String>?,
+        packageInfo: (String) -> PackageInfo,
+        homeActivities: () -> List<ResolveInfo>,
+    ): String? {
+        if (sendingUid <= 0) return null
         return try {
-            context.packageManager.getPackagesForUid(sendingUid)
-                ?.contains(HOST_PACKAGE) == true
+            val callerPackage = packagesForUid(sendingUid)?.singleOrNull() ?: return null
+            val info = packageInfo(callerPackage)
+            if (info.sharedUserId != null || info.applicationInfo?.enabled != true) return null
+
+            callerPackage.takeIf { packageName ->
+                homeActivities().any { result ->
+                    val activity = result.activityInfo
+                    activity != null && activity.packageName == packageName &&
+                        activity.enabled && activity.exported
+                }
+            }
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
         } catch (_: SecurityException) {
-            false
+            null
         }
     }
 

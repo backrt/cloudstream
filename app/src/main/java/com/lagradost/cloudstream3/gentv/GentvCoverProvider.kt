@@ -15,7 +15,7 @@ class GentvCoverProvider : ContentProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val context = context ?: throw FileNotFoundException("Context unavailable")
         if ((mode != "r" && mode != "rt") ||
-            !GentvHomeContentSecurity.isAuthorizedHost(context, Binder.getCallingUid())
+            GentvHomeContentSecurity.resolveTrustedHostPackage(context, Binder.getCallingUid()) == null
         ) {
             throw FileNotFoundException("Caller is not allowed")
         }

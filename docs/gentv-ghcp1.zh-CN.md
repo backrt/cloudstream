@@ -15,6 +15,6 @@
 2. 在 GenTV 的“桌面内容 / Gen扩展”中允许 CloudStream，并把图标放在首页第一行。
 3. 在 CloudStream 中新看几部电影和剧集后返回首页；聚焦图标，逐张核对封面与播放进度。
 4. 按上进入内容，选择条目并按 OK，确认打开对应影片并恢复播放。
-5. 用 `adb logcat -s GentvHomeContent` 排查快照问题；图片 Provider 只允许 `com.gentv.tv` 所属 UID 读取。
+5. 用 `adb logcat -s GentvHomeContent` 排查快照问题。首页服务和封面 Provider 都校验实际调用 UID：UID 必须只对应一个已启用且未声明 `sharedUserId` 的应用，该应用须提供已启用并导出的 `CATEGORY_HOME` Activity。符合条件的非默认桌面也可访问。
 
 GHCP 1 需要 Android 5.0 或更高版本。旧版 GenTV 未声明 `mediaGrid` 时不会收到未知模板。
